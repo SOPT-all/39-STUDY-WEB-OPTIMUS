@@ -96,7 +96,7 @@ jobs:
     timeout-minutes: 5
 
     permissions:
-      issues: write
+      pull-requests: write
 
     steps:
       - name: 실패 내용 댓글 작성 또는 복구 표시

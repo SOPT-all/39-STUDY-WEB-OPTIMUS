@@ -83,6 +83,13 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 - 오류를 수정해 모든 검사가 통과하면 기존 댓글을 복구 안내로 바꾼다.
 - 댓글 쓰기 권한이 없는 외부 저장소의 fork PR에서는 이 작업을 실행하지 않는다. 검사 결과는 PR의 Checks에서 확인할 수 있다.
 
+### 실제 검증
+
+- 임시 셸 스크립트에 `echo $message`를 넣어 [Shell 검사 실패](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/46717074393)를 확인했다.
+- GitHub Actions가 PR에 `Shell 검사`와 실행 링크가 담긴 실패 댓글을 작성했다.
+- 임시 파일을 제거한 뒤 [PR 검사 통과](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/46717305317)를 확인했다.
+- 같은 댓글이 복구 안내로 수정됐고, 임시 파일은 최종 변경 사항에 남지 않았다.
+
 ## 필수 검사와 배포
 
 - `main`과 `test`를 대상으로 하는 `PR checks` 규칙에서 PR 경유와 검사 통과를 요구한다.

@@ -76,9 +76,18 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 따라서 같은 커밋에서도 push와 PR의 검사 선택 결과가 다를 수 있다.
 
-## 남은 작업
+## PR 실패 알림
 
-- 문서 변경 시 검사 생략 결과 기록
-- 검증 실행 링크와 스크린샷 추가
-- 동작 테스트와 결과 리포트 추가
-- 필수 상태 검사 및 배포 자동화 구성
+- PR 검사 중 하나라도 실패하면 GitHub Actions가 실패한 검사 이름과 실행 로그 링크를 댓글로 남긴다.
+- 같은 PR에서는 기존 알림 댓글을 수정해 중복을 막는다.
+- 오류를 수정해 모든 검사가 통과하면 기존 댓글을 복구 안내로 바꾼다.
+- 댓글 쓰기 권한이 없는 외부 저장소의 fork PR에서는 이 작업을 실행하지 않는다. 검사 결과는 PR의 Checks에서 확인할 수 있다.
+
+## 필수 검사와 배포
+
+- `main`과 `test`를 대상으로 하는 `PR checks` 규칙에서 PR 경유와 검사 통과를 요구한다.
+- 필수 검사는 `변경 파일 확인`, `Workflow 검사`, `Shell 검사`, `check`다.
+- `main`의 `docs/` 또는 배포 워크플로가 바뀌면 GitHub Pages에 `docs/`를 배포한다.
+- 배포 워크플로는 `.github/workflows/deploy-docs.yml`이다.
+- 실제 배포를 사용하려면 저장소 Settings → Pages → Build and deployment → Source를 `GitHub Actions`로 설정한다.
+- 배포 성공 여부와 공개 주소는 `main`에 반영된 뒤 Actions의 `Deploy docs` 실행에서 확인한다.

@@ -15,8 +15,9 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 ## 실행 조건
 
-- `auto/ci-pr-validation-yumin` 브랜치에 push
-- `test` 또는 `main`을 대상으로 PR 생성·업데이트
+- `test` 또는 `main` 대상 PR을 생성하거나 다시 열면 실행된다.
+- 열린 PR의 작업 브랜치에 새 커밋을 push하면 PR 검사가 다시 실행된다.
+- PR이 없는 작업 브랜치에 push만 해서는 실행되지 않는다.
 
 ## 검사 선택 기준
 
@@ -33,7 +34,7 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 ### 1. 정상 코드 검사
 
-- 방법: CI 설정을 추가하고 작업 브랜치에 push한 뒤 PR을 생성했다.
+- 방법: 초기 개발 중 작업 브랜치의 push와 PR 실행을 함께 확인했다.
 - 예상: Workflow 검사와 Shell 검사가 통과한다.
 - 결과: push와 PR 실행에서 두 검사 모두 통과했다.
 
@@ -41,9 +42,11 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 - 방법: `.github/scripts/ci-failure-demo.sh`에 아래 코드를 추가했다.
 
+  ```bash
   #!/usr/bin/env bash
   message="CI failure demo"
   echo $message
+  ```
 
 - 예상: 큰따옴표가 빠진 변수 사용을 ShellCheck가 감지한다.
 - 결과: 3번째 줄에서 SC2086을 감지하고 Shell 검사가 실패했다.
@@ -60,7 +63,7 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 - 예상: 변경 파일 확인 후 두 검사를 모두 실행한다.
 - 결과: 변경 파일 확인과 두 검사 모두 통과했다.
 
-### 5. 문서만 변경할 때 검사 생략
+### 5. 문서만 변경할 때 검사 생략 (초기 push 검증)
 
 - 방법: 이 문서만 변경한 커밋을 push한다.
 - 예상:
@@ -69,12 +72,13 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 - 결과: 문서만 변경한 push에서 변경 파일 확인은 통과하고,
   Workflow 검사와 Shell 검사는 모두 Skipped로 표시됐다.
 
-## push와 PR의 비교 범위
+## 초기 검증에서 확인한 push와 PR의 비교 범위
 
 - push: push 직전 커밋과 비교한 변경분을 사용한다.
 - PR: 대상 브랜치와 비교한 PR 전체 변경분을 사용한다.
 
 따라서 같은 커밋에서도 push와 PR의 검사 선택 결과가 다를 수 있다.
+현재 CI는 PR에서만 실행하며, 이 차이는 초기 push 검증에서 확인했다.
 
 ## PR 실패 알림
 
@@ -94,7 +98,8 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 - `main`과 `test`를 대상으로 하는 `PR checks` 규칙에서 PR 경유와 검사 통과를 요구한다.
 - 필수 검사는 `변경 파일 확인`, `Workflow 검사`, `Shell 검사`, `check`다.
-- `main`의 `docs/` 또는 배포 워크플로가 바뀌면 GitHub Pages에 `docs/`를 배포한다.
+- `main`의 첫 화면, 발표 HTML 또는 배포 워크플로가 바뀌면 GitHub Pages 배포를 실행한다.
+- 배포 파일은 `docs/index.html`과 `docs/*-presentation.html`이다. Markdown 문서는 저장소에만 남긴다.
 - 배포 워크플로는 `.github/workflows/deploy-docs.yml`이다.
 - 실제 배포를 사용하려면 저장소 Settings → Pages → Build and deployment → Source를 `GitHub Actions`로 설정한다.
 - 배포 성공 여부와 공개 주소는 `main`에 반영된 뒤 Actions의 `Deploy docs` 실행에서 확인한다.

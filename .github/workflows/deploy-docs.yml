@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/**'
+      - 'docs/index.html'
+      - 'docs/*-presentation.html'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
 
@@ -32,10 +33,15 @@ jobs:
       - name: Pages 설정
         uses: actions/configure-pages@v5
 
+      - name: 배포 파일 준비
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          cp docs/index.html docs/*-presentation.html "$RUNNER_TEMP/pages-site/"
+
       - name: 문서 업로드
         uses: actions/upload-pages-artifact@v4
         with:
-          path: docs
+          path: ${{ runner.temp }}/pages-site
 
       - name: Pages에 배포
         id: deployment

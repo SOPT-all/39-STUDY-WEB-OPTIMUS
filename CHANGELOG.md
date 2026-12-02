@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.2.0](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+
+### ✨ 새로운 기능
+
+* CI 워크플로 및 셸 스크립트 검사 추가 ([bc72585](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/bc72585ac11544d83648634c99dbef0bb3643b00))
+* PR 대상 브랜치에 맞는 제목 형식 검사 ([49c978d](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/49c978dc0e047f8746bf584d330b0fc040855179))
+* PR 실패 알림과 문서 자동 배포 추가 ([02873ad](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/02873adb2d6ec49a0253545810e380ab52f48f48))
+* 변경 파일에 따라 CI 검사 선택 실행 ([ae4876a](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/ae4876a5cec3502f533878c38ed730c223e00f81))
+
+
+### 🐛 버그 수정
+
+* PR 검사 대상과 Pages 배포 범위 정리 ([3d1a77e](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/3d1a77edc414d4f449266f621d1e7e68ab4a0cae))
+* PR 댓글 작업에 pull request 쓰기 권한 지정 ([2e2c39f](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/2e2c39fd8c1dd99f24d35d8684833fe10facf232))
+
+
+### ♻️ 리팩토링
+
+* PR CI 실행 조건과 파일 분류 정리 ([e6253e4](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/e6253e481fc865eeb1bd74fbca26580c76f0e3d1))
+
+
+### 📝 문서
+
+* CI 구성 및 검증 과정 문서화 ([f0bcf3a](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/f0bcf3a7d9cba19b4f9957420455f0e6203290b4))
+* PR 실패 댓글 및 복구 검증 결과 기록 ([7aa724d](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/7aa724d35bb79056f85e9467f35fe054449afbc5))
+* PR 재실행 조건 명확히 설명 ([f3a9bf7](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/f3a9bf746f47034c13e937f61dedddf268da2ac6))
+* 문서 변경 시 CI 검사 생략 결과 기록 ([dd51761](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/dd51761ee0235cac79b95f0919f16923a4e0564f))
+
 ## [1.1.0](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/compare/v1.0.0...v1.1.0) (2026-11-15)
 
 

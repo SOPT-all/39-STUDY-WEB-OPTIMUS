@@ -53,3 +53,19 @@ test('Gemini가 실패하면 PR 본문을 저장하지 않는다', async () => {
     generate: async () => { throw new Error('HTTP 429'); }, template: '' }), /429/);
   assert.equal(api.writes.length, 0);
 });
+
+test('기존 본문의 AI 영역 표시가 일부만 있으면 Gemini 호출 전에 중단한다', async () => {
+  const api = client((value) => ({ ...value, body: '<!-- ai:changes:start -->' }));
+  await assert.rejects(updatePr('team/repo', 1, { ...api,
+    generate: () => assert.fail('Gemini를 호출하면 안 됩니다.'), template: '' }), /AI 영역 표시/);
+  assert.equal(api.writes.length, 0);
+});
+
+test('Gemini 응답을 기다리는 동안 AI 영역 표시가 깨지면 저장하지 않는다', async () => {
+  const api = client((value, reads) => reads >= 4
+    ? { ...value, body: '<!-- ai:changes:start -->' }
+    : value);
+  await assert.rejects(updatePr('team/repo', 1, { ...api,
+    generate: async () => draft, template: '' }), /AI 영역 표시/);
+  assert.equal(api.writes.length, 0);
+});

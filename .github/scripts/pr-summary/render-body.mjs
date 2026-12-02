@@ -8,6 +8,37 @@ const sections = [
 ];
 const marker = (field, edge) => `<!-- ai:${field}:${edge} -->`;
 
+function hasMarkers(source) {
+  return sections.some(([field]) =>
+    source.includes(marker(field, 'start')) || source.includes(marker(field, 'end')));
+}
+
+function markerRanges(source) {
+  const ranges = sections.map(([field]) => {
+    const start = marker(field, 'start');
+    const end = marker(field, 'end');
+    const from = source.indexOf(start);
+    const to = source.indexOf(end);
+    if (from < 0 || to < from + start.length ||
+        source.indexOf(start, from + start.length) !== -1 ||
+        source.indexOf(end, to + end.length) !== -1) {
+      throw new Error('AI 영역 표시가 빠졌거나 중복됐습니다. 본문을 변경하지 않습니다.');
+    }
+    return { field, from: from + start.length, to };
+  }).sort((a, b) => a.from - b.from);
+
+  for (let i = 1; i < ranges.length; i++) {
+    if (ranges[i].from < ranges[i - 1].to) {
+      throw new Error('AI 영역이 겹쳐 있습니다. 본문을 변경하지 않습니다.');
+    }
+  }
+  return ranges;
+}
+
+export function validateBodyMarkers(body) {
+  if (hasMarkers(body)) markerRanges(body);
+}
+
 export function renderBody(body, draft, template) {
   if (typeof body !== 'string' || typeof template !== 'string') {
     throw new Error('기존 본문과 PR 양식이 필요합니다.');
@@ -22,41 +53,20 @@ export function renderBody(body, draft, template) {
   }
 
   let source = body.trim() ? body : template;
-  const hasMarker = sections.some(([field]) =>
-    source.includes(marker(field, 'start')) || source.includes(marker(field, 'end')));
-
   // 기존 설명에 표시가 없다면 본문을 재구성하지 않고 요약 영역만 덧붙입니다.
-  if (!hasMarker) {
+  if (!hasMarkers(source)) {
     const block = sections.map(([field, title]) =>
       `### ${title}\n\n${marker(field, 'start')}\n${marker(field, 'end')}`,
     ).join('\n\n');
     source += `\n\n## AI 변경 요약\n\n${block}\n`;
   }
 
-  const ranges = sections.map(([field]) => {
-    const start = marker(field, 'start');
-    const end = marker(field, 'end');
-    const from = source.indexOf(start);
-    const to = source.indexOf(end);
-    if (from < 0 || to < from + start.length ||
-        source.indexOf(start, from + start.length) !== -1 ||
-        source.indexOf(end, to + end.length) !== -1) {
-      throw new Error('AI 영역 표시가 빠졌거나 중복됐습니다. 본문을 변경하지 않습니다.');
-    }
+  // 뒤에서부터 교체해야 앞쪽 위치가 바뀌지 않습니다.
+  let result = source;
+  for (const { field, from, to } of markerRanges(source).reverse()) {
     const text = draft[field].length
       ? draft[field].map((item) => `- ${item.trim()}`).join('\n')
       : '추가로 제안할 내용이 없습니다.';
-    return { from: from + start.length, to, text };
-  }).sort((a, b) => a.from - b.from);
-
-  for (let i = 1; i < ranges.length; i++) {
-    if (ranges[i].from < ranges[i - 1].to) {
-      throw new Error('AI 영역이 겹쳐 있습니다. 본문을 변경하지 않습니다.');
-    }
-  }
-  // 뒤에서부터 교체해야 앞쪽 위치가 바뀌지 않습니다.
-  let result = source;
-  for (const { from, to, text } of ranges.reverse()) {
     result = result.slice(0, from) + `\n${text}\n` + result.slice(to);
   }
   if (result.length > 60000) {

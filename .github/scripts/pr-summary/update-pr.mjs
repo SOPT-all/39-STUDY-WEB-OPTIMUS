@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { collectPr } from './collect-pr.mjs';
 import { generateDraft } from './generate-draft.mjs';
-import { renderBody } from './render-body.mjs';
+import { renderBody, validateBodyMarkers } from './render-body.mjs';
 
 export async function updatePr(repository, number, {
   request = githubApi,
@@ -18,6 +18,7 @@ export async function updatePr(repository, number, {
     pr.head.repo?.full_name === repository && pr.user?.type !== 'Bot';
   if (!eligible(initial)) return { updated: false, reason: '닫힌 PR, 초안, 외부 저장소 또는 봇 PR은 건너뜁니다.' };
 
+  validateBodyMarkers(initial.body ?? '');
   const draft = await generate(context);
   // AI가 응답하는 동안 작성자가 본문을 수정했을 수 있어 최신 본문을 다시 읽습니다.
   const current = request(endpoint);

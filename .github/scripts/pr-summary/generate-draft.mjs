@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { setTimeout as wait } from 'node:timers/promises';
 
 const fields = ['changes', 'verification', 'review'];
 const instructions = `PR 변경 코드를 읽고 한국어 PR 설명 초안을 작성합니다.
@@ -21,6 +22,7 @@ export async function generateDraft(context, {
   apiKey = process.env.GEMINI_API_KEY,
   model = process.env.GEMINI_MODEL,
   request = fetch,
+  sleep = wait,
 } = {}) {
   if (!apiKey) throw new Error('GEMINI_API_KEY가 필요합니다.');
   if (!model || !/^[A-Za-z0-9._-]+$/.test(model)) {
@@ -30,36 +32,44 @@ export async function generateDraft(context, {
     throw new Error('수집한 PR JSON 파일이 필요합니다.');
   }
 
+  const signal = AbortSignal.timeout(180000);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    signal,
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: instructions }] },
+      contents: [{ role: 'user', parts: [{ text: JSON.stringify({
+        title: context.title,
+        files: context.files,
+      }) }] }],
+      generationConfig: {
+        thinkingConfig: { thinkingLevel: 'low' },
+        maxOutputTokens: 8192,
+        responseMimeType: 'application/json',
+        responseJsonSchema: {
+          type: 'object',
+          properties: Object.fromEntries(fields.map((field) => [
+            field, { type: 'array', items: { type: 'string' }, maxItems: 8 },
+          ])),
+          required: fields,
+          additionalProperties: false,
+        },
+      },
+    }),
+  };
   let response;
   try {
-    response = await request(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        signal: AbortSignal.timeout(180000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instructions }] },
-          contents: [{ role: 'user', parts: [{ text: JSON.stringify({
-            title: context.title,
-            files: context.files,
-          }) }] }],
-          generationConfig: {
-            thinkingConfig: { thinkingLevel: 'low' },
-            maxOutputTokens: 8192,
-            responseMimeType: 'application/json',
-            responseJsonSchema: {
-              type: 'object',
-              properties: Object.fromEntries(fields.map((field) => [
-                field, { type: 'array', items: { type: 'string' }, maxItems: 8 },
-              ])),
-              required: fields,
-              additionalProperties: false,
-            },
-          },
-        }),
-      },
-    );
+    for (const delay of [0, 2000, 4000]) {
+      if (delay) {
+        await response.body?.cancel();
+        await sleep(delay, undefined, { signal });
+      }
+      response = await request(url, init);
+      const { status } = response;
+      if (status !== 429 && (status < 500 || status >= 600)) break;
+    }
   } catch (error) {
     throw new Error(error.name === 'TimeoutError' || error.name === 'AbortError'
       ? 'Gemini 응답 대기 시간(180초)을 초과했습니다.'

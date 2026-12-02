@@ -40,8 +40,9 @@ test('잘못된 입력 자료를 보내지 않는다', async () => {
 
 test('HTTP 오류 응답 원문을 노출하지 않는다', async () => {
   await assert.rejects(generateDraft(context, { ...options,
-    request: async () => new Response('private request details', { status: 429 }),
-  }), { message: 'Gemini 요청 실패 (HTTP 429).' });
+    request: async () => new Response('private request details', { status: 400 }),
+    sleep: () => assert.fail('일반 요청 오류는 재시도하면 안 됩니다.'),
+  }), { message: 'Gemini 요청 실패 (HTTP 400).' });
 });
 
 test('네트워크 오류의 원문을 노출하지 않는다', async () => {
@@ -71,4 +72,33 @@ test('시간 초과와 연결 실패를 구분한다', async () => {
   await assert.rejects(generateDraft(context, { ...options,
     request: async () => { throw new DOMException('timeout', 'TimeoutError'); },
   }), { message: 'Gemini 응답 대기 시간(180초)을 초과했습니다.' });
+});
+
+test('HTTP 429와 5xx 응답은 2초, 4초 뒤에 재시도한다', async () => {
+  const responses = [new Response('', { status: 429 }), new Response('', { status: 503 }), success()];
+  const delays = [];
+  const signals = [];
+  const result = await generateDraft(context, { ...options,
+    request: async (_url, { signal }) => {
+      signals.push(signal);
+      return responses.shift();
+    },
+    sleep: async (delay) => { delays.push(delay); },
+  });
+  assert.deepEqual(result, draft);
+  assert.deepEqual(delays, [2000, 4000]);
+  assert.equal(signals.length, 3);
+  assert.equal(new Set(signals).size, 1);
+});
+
+test('HTTP 429가 이어져도 총 세 번만 요청한다', async () => {
+  let attempts = 0;
+  await assert.rejects(generateDraft(context, { ...options,
+    request: async () => {
+      attempts += 1;
+      return new Response('private request details', { status: 429 });
+    },
+    sleep: async () => {},
+  }), { message: 'Gemini 요청 실패 (HTTP 429).' });
+  assert.equal(attempts, 3);
 });

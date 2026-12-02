@@ -1,0 +1,48 @@
+name: Deploy docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/index.html'
+      - 'docs/*-presentation.html'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 문서 배포
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v6
+
+      - name: Pages 설정
+        uses: actions/configure-pages@v5
+
+      - name: 배포 파일 준비
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          cp docs/index.html docs/*-presentation.html "$RUNNER_TEMP/pages-site/"
+
+      - name: 문서 업로드
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+      - name: Pages에 배포
+        id: deployment
+        uses: actions/deploy-pages@v4

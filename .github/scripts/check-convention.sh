@@ -6,7 +6,6 @@
 set -uo pipefail
 
 MARKER="<!-- commit-convention -->"
-TITLE_PATTERN='^\[Week [0-9]+\]\[(Test|Main)\] .+'
 # 워크플로는 base 브랜치의 규칙을 $RULES 에 꺼내 두고, 로컬 실행 땐 저장소의 훅을 쓴다
 HOOK="${RULES:-.githooks}/commit-msg"
 
@@ -38,9 +37,19 @@ for sha in $COMMITS; do
 done
 
 TITLE_OK=true
+EXPECTED_FORMAT='[Week {n}][Test|Main] {작업명}'
 # release-please 가 여는 릴리즈 PR 은 Week 형식이 아니므로 제목 검사에서 제외
-if [[ "$HEAD_REF" != release-please--* ]] && ! [[ "$PR_TITLE" =~ $TITLE_PATTERN ]]; then
-  TITLE_OK=false
+if [[ "$HEAD_REF" != release-please--* ]]; then
+  case "$BASE_REF" in
+    test) EXPECTED_TYPE=Test ;;
+    main) EXPECTED_TYPE=Main ;;
+    *) EXPECTED_TYPE='' ;;
+  esac
+  EXPECTED_FORMAT="[Week {n}][$EXPECTED_TYPE] {작업명}"
+  TITLE_PATTERN="^\\[Week [0-9]+\\]\\[$EXPECTED_TYPE\\] .+"
+  if [[ -z "$EXPECTED_TYPE" ]] || ! [[ "$PR_TITLE" =~ $TITLE_PATTERN ]]; then
+    TITLE_OK=false
+  fi
 fi
 
 if [ -z "$FAILED_COMMITS" ] && [ "$TITLE_OK" = true ]; then
@@ -66,7 +75,8 @@ if [ "$TITLE_OK" = false ]; then
   BODY+="
 ### PR 제목
 - 입력: \`$PR_TITLE\`
-- 형식: \`[Week {n}][Test] {작업명}\` 또는 \`[Week {n}][Main] {작업명}\`
+- 대상 브랜치: \`$BASE_REF\`
+- 필요한 형식: \`$EXPECTED_FORMAT\`
 "
 fi
 write_output false "$BODY"

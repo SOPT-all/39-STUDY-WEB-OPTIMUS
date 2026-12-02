@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: 변경 파일 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      workflow: ${{ steps.filter.outputs.workflow }}
+      shell: ${{ steps.filter.outputs.shell }}
+
+    steps:
+      - name: 변경 파일 분류
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            workflow:
+              - '.github/workflows/**'
+            shell:
+              - '.github/scripts/*.sh'
+              - '.githooks/**'
+              - '.github/workflows/ci.yml'
+
+  workflow-lint:
+    name: Workflow 검사
+    needs: changes
+    if: needs.changes.outputs.workflow == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: GitHub Actions 설정 검사
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
+  shell-lint:
+    name: Shell 검사
+    needs: changes
+    if: needs.changes.outputs.shell == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 셸 스크립트 검사
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/mnt" \
+            -w /mnt \
+            koalaman/shellcheck:v0.11.0 \
+            .github/scripts/*.sh .githooks/commit-msg
+
+  report:
+    name: PR 검사 결과 알림
+    needs: [changes, workflow-lint, shell-lint]
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: 실패 내용 댓글 작성 또는 복구 표시
+        uses: actions/github-script@v9
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const marker = '<!-- ci-validation-result -->';
+            const jobs = JSON.parse(process.env.NEEDS_JSON);
+            const names = {
+              changes: '변경 파일 확인',
+              'workflow-lint': 'Workflow 검사',
+              'shell-lint': 'Shell 검사',
+            };
+            const failed = Object.entries(jobs)
+              .filter(([, job]) => job.result === 'failure')
+              .map(([id]) => names[id] || id);
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const previous = comments.find(comment =>
+              comment.user?.login === 'github-actions[bot]' &&
+              comment.body?.includes(marker)
+            );
+            if (failed.length === 0 && !previous) return;
+
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = failed.length > 0
+              ? `${marker}\n❌ CI 검사 실패: ${failed.join(', ')}\n\n[실행 로그 확인](${runUrl})`
+              : `${marker}\n✅ 이전 CI 오류가 해결됐어요. [실행 결과 확인](${runUrl})`;
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: previous.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number, body,
+              });
+            }

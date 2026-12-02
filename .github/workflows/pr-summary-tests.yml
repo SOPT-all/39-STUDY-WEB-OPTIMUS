@@ -1,0 +1,34 @@
+name: AI PR Summary Tests
+
+on:
+  pull_request:
+    branches: [test, main]
+    paths:
+      - '.github/scripts/pr-summary/**'
+      - '.github/workflows/pr-summary*.yml'
+      - 'docs/templates/ai-pr-body.md'
+  push:
+    branches: [test, main]
+    paths:
+      - '.github/scripts/pr-summary/**'
+      - '.github/workflows/pr-summary*.yml'
+      - 'docs/templates/ai-pr-body.md'
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run PR summary tests
+        run: node --test .github/scripts/pr-summary/*.test.mjs

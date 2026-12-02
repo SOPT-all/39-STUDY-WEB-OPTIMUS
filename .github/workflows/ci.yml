@@ -3,8 +3,6 @@ name: CI
 on:
   pull_request:
     branches: [test, main]
-  push:
-    branches: [auto/ci-pr-validation-yumin]
 
 permissions:
   contents: read
@@ -28,17 +26,10 @@ jobs:
       shell: ${{ steps.filter.outputs.shell }}
 
     steps:
-      - name: 저장소 가져오기
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: 변경 파일 분류
         uses: dorny/paths-filter@v4
         id: filter
         with:
-          base: ${{ github.event.before || 'test' }}
           filters: |
             workflow:
               - '.github/workflows/**'
@@ -56,7 +47,7 @@ jobs:
 
     steps:
       - name: 저장소 가져오기
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -74,7 +65,7 @@ jobs:
 
     steps:
       - name: 저장소 가져오기
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
 

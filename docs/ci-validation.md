@@ -97,7 +97,8 @@ GitHub Actions 워크플로와 셸 스크립트의 오류를
 
 - `main`과 `test`를 대상으로 하는 `PR checks` 규칙에서 PR 경유와 검사 통과를 요구한다.
 - 필수 검사는 `변경 파일 확인`, `Workflow 검사`, `Shell 검사`, `check`다.
-- `main`의 `docs/` 또는 배포 워크플로가 바뀌면 GitHub Pages에 `docs/`를 배포한다.
+- `main`의 첫 화면, 발표 HTML 또는 배포 워크플로가 바뀌면 GitHub Pages 배포를 실행한다.
+- 배포 파일은 `docs/index.html`과 `docs/*-presentation.html`이다. Markdown 문서는 저장소에만 남긴다.
 - 배포 워크플로는 `.github/workflows/deploy-docs.yml`이다.
 - 실제 배포를 사용하려면 저장소 Settings → Pages → Build and deployment → Source를 `GitHub Actions`로 설정한다.
 - 배포 성공 여부와 공개 주소는 `main`에 반영된 뒤 Actions의 `Deploy docs` 실행에서 확인한다.

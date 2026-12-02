@@ -8,7 +8,7 @@ GitHub에서 변경 코드를 가져오고, Gemini가 초안을 만든 뒤 PR �
 
 1. `test` 또는 `main`으로 PR을 올리거나 새 커밋을 추가합니다.
 2. GitHub Actions가 Node.js 22 환경을 준비합니다.
-3. `collect-pr.mjs`가 PR 제목, 변경 파일과 코드 차이를 가져옵니다.
+3. `collect-pr.mjs`가 PR 제목, 변경 파일과 코드 차이를 가져옵니다. Gemini를 호출하기 전에 기존 본문의 AI 영역 표시를 검사합니다.
 4. `generate-draft.mjs`가 Gemini에 자료를 보내 세 항목의 초안을 받습니다.
 5. `render-body.mjs`가 최신 본문의 AI 영역만 교체합니다.
 6. `update-pr.mjs`가 PR 상태와 코드가 그대로인지 확인하고 본문을 저장합니다.
@@ -28,22 +28,6 @@ GitHub에서 변경 코드를 가져오고, Gemini가 초안을 만든 뒤 PR �
 키와 모델 이름은 별개입니다. 키는 요청 인증에 사용하고, 모델 이름은 어느 모델에 요청할지 정합니다.
 API 키는 파일이나 PR 본문에 적지 않습니다. `GITHUB_TOKEN`은 실행할 때 GitHub가 제공합니다.
 모델의 사용 가능 여부와 한도는 실제 요청으로 확인해야 합니다.
-
-## 머지 전 실제 Gemini 호출 확인
-
-`AI PR Summary Preview`는 `auto/pr-summary-minsik` 브랜치에서 자동화 코드가 바뀌면 실행됩니다.
-현재 도입 PR #22의 변경 내용을 Gemini에 보내고, 결과를 Actions의 `pr-summary-preview` 파일로 남깁니다.
-다운로드한 `pr-body.md`에서 본문을, `verification.json`에서 원문 보존과 반복 실행 결과를 확인할 수 있습니다.
-GitHub 토큰은 읽기 권한만 사용하며, Draft 해제·PR 본문 수정·머지는 하지 않습니다.
-이 실행은 Gemini 호출과 본문 생성을 검증합니다. GitHub에 본문을 저장하는 동작은 별도 검증이 필요합니다.
-최초 검증을 위한 전용 경로이므로 다른 작업 브랜치나 외부 PR에서는 실행되지 않습니다.
-
-## 머지 전 실제 본문 저장 검증
-
-`AI PR Summary Publication Test`는 `auto/pr-summary-check-minsik`의 push에만 반응합니다.
-`auto/pr-summary-minsik`을 대상으로 열린 전용 테스트 PR 하나를 찾고, 도입 브랜치의 `update-pr.mjs`를 실행합니다.
-테스트 PR 자체에 들어 있는 코드는 실행하지 않습니다. 다른 PR이나 대상 브랜치를 머지하지도 않습니다.
-최초 도입 검증에서 두 번의 저장을 확인했으며, 현재 테스트 PR은 닫혀 있어 해당 경로는 저장을 건너뜁니다.
 
 ## 정규 PR 이벤트 적용과 확인
 
@@ -103,7 +87,7 @@ node .github/scripts/pr-summary/render-body.mjs /tmp/optimus-pr-context.json /tm
 
 ## 현재 확인한 범위
 
-- 로컬 테스트 25개가 통과했습니다. AI 응답과 PR 저장은 모의 응답으로 확인했습니다.
+- AI 응답과 PR 저장은 로컬 단위 테스트에서 모의 응답으로 확인했습니다.
 - 기존 PR #13의 변경 파일 10개와 코드 차이를 실제 GitHub API로 가져왔습니다.
 - Node.js 구문과 워크플로 YAML 구문을 확인했습니다.
 - [실제 Gemini 초안 생성과 본문 구성 검증](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/45524412992)이 성공했습니다.
@@ -113,7 +97,7 @@ node .github/scripts/pr-summary/render-body.mjs /tmp/optimus-pr-context.json /tm
 - [테스트 PR #23](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/pull/23)에서 실제 본문 저장과 새 커밋 이후 갱신을 확인했습니다.
 - [첫 실행](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/45525917430)과 [갱신 실행](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/45526054637) 모두 성공했고, 작성자 영역 전체가 유지됐습니다.
 - [비교한 결과와 실제 문장](examples/pr-summary-publication.md)을 기록했습니다.
-- 테스트 PR은 머지 없이 닫았습니다. 도입 PR #22는 Draft 상태이며 `test`와 `main`에는 머지하지 않았습니다.
+- 최초 도입 검증에 사용한 테스트 PR은 닫았습니다. 임시 Preview와 Publication Test 워크플로의 실행 결과는 위 링크에서 확인할 수 있습니다.
 - [정규 PR 생성 이벤트](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/45529137907)와 [새 커밋 이벤트](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/actions/runs/45529616329)의 실제 본문 저장·갱신도 성공했습니다.
 - 이 검증은 테스트 PR에서만 대상 브랜치 이름을 임시 확장하고 동일 워크플로를 실행했습니다. 운영 설정은 `test`, `main`으로 유지했습니다.
 - [PR 이벤트 검증 근거](examples/pr-summary-events.md)에 실행 결과와 작성자 영역 비교를 기록했습니다.
@@ -133,8 +117,11 @@ node .github/scripts/pr-summary/render-body.mjs /tmp/optimus-pr-context.json /tm
 | HTTP 401 또는 403 | 키 인증 상태와 프로젝트 접근 권한 |
 | HTTP 402 | AI Studio 프로젝트의 결제 상태와 선불 크레딧 잔액 |
 | HTTP 429 | API 사용 한도와 요청 빈도 |
+| HTTP 5xx | Gemini 서비스 상태 |
 | GitHub API 요청 실패 | Actions의 PR 쓰기 권한과 조직 정책 |
 | AI 영역 표시 오류 | 시작·끝 표시가 삭제되거나 중복됐는지 |
+
+HTTP 429와 5xx 응답은 2초, 4초 간격으로 최대 두 번 재시도합니다. 생성 요청과 재시도 대기의 제한 시간은 합쳐서 180초입니다.
 
 실패한 경우에는 기존 PR 본문을 대체하는 안내 문구를 쓰지 않고 실행을 중단합니다.
 

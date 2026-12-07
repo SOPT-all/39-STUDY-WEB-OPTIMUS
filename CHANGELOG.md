@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.2.0](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### ✨ 새로운 기능
+
+* CI 워크플로 및 셸 스크립트 검사 추가 ([bc72585](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/bc72585ac11544d83648634c99dbef0bb3643b00))
+* Gemini API 기반 PR 초안 생성 ([150de6d](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/150de6dcc2a0f2cfa1cb0873329018272dda293a))
+* PR 대상 브랜치에 맞는 제목 형식 검사 ([49c978d](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/49c978dc0e047f8746bf584d330b0fc040855179))
+* PR 변경 내용 수집 기능 추가 ([c50d570](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/c50d570f5eedb51d718ad9a73adb66ea8b4d22f8))
+* PR 설명 자동화 발표 페이지 추가 ([ab307d6](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/ab307d6ba4c2befbdac001cb4195aa7715f44395))
+* PR 실패 알림과 문서 자동 배포 추가 ([02873ad](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/02873adb2d6ec49a0253545810e380ab52f48f48))
+* PR 이벤트에 Gemini 요약 자동화 연결 ([d8c84c6](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/d8c84c6f875e4e391f1f9e4ba7a7ce36e5579ca9))
+* 머지 전 Gemini 초안 미리보기 검증 추가 ([b600c28](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/b600c28f818d30d13d06ce519198888d195e6266))
+* 발표 자료에 실제 Gemini 프롬프트 추가 ([4ef9636](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/4ef96363712b152d2d03073f2016fa025d7079f2))
+* 변경 파일에 따라 CI 검사 선택 실행 ([ae4876a](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/ae4876a5cec3502f533878c38ed730c223e00f81))
+* 작성자 내용을 보존하는 PR 본문 생성 ([c029609](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/c029609e1bd25a2c5fa7a9c78c661a04d12ef30a))
+
+
+### 🐛 버그 수정
+
+* Gemini 요약 응답 지연과 시간 초과 처리 개선 ([54ba7ad](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/54ba7ad0678d1a43c5fe8d47cfd0ab746b46f857))
+* Gemini 일시 오류 응답 재시도 ([5128e2c](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/5128e2c23ad444198f4beb5ff8f3e34d2cf88713))
+* Gemini 호출 전 PR 본문 마커 검사 ([3487f77](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/3487f7796ebb1cb04014b2769fd0f1a3d562ca20))
+* PR 검사 대상과 Pages 배포 범위 정리 ([3d1a77e](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/3d1a77edc414d4f449266f621d1e7e68ab4a0cae))
+* PR 댓글 작업에 pull request 쓰기 권한 지정 ([2e2c39f](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/2e2c39fd8c1dd99f24d35d8684833fe10facf232))
+* PR 요약에 구체적인 로직 변경을 설명하도록 개선 ([3e7a9e2](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/3e7a9e27af72427c053d5d8ea4a97f49a56f0cb8))
+* 릴리즈 PR을 자동 요약 대상에서 제외 ([e75cbb3](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/e75cbb32edc88db7ab768111ef8fe6b7fc08b499))
+* 무료 모델 접근 사전 확인과 경량 모델 설정 안내 ([623a200](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/623a200ba4ac274e4f013640090b9418837762c5))
+
+
+### ♻️ 리팩토링
+
+* PR CI 실행 조건과 파일 분류 정리 ([e6253e4](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/e6253e481fc865eeb1bd74fbca26580c76f0e3d1))
+
+
+### 📝 문서
+
+* AI 자동 생성용 PR 양식 추가 ([c839e55](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/c839e55f8e6066a692c62ef1a21e1b56a4c73cbf))
+* CI 구성 및 검증 과정 문서화 ([f0bcf3a](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/f0bcf3a7d9cba19b4f9957420455f0e6203290b4))
+* PR 실패 댓글 및 복구 검증 결과 기록 ([7aa724d](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/7aa724d35bb79056f85e9467f35fe054449afbc5))
+* PR 요약 자동화 설정과 검증 순서 정리 ([3ce3968](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/3ce39683e3677a2e372c81785870d83af2aa9054))
+* PR 재실행 조건 명확히 설명 ([f3a9bf7](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/f3a9bf746f47034c13e937f61dedddf268da2ac6))
+* 머지 전 실제 검증 결과와 API 402 오류 기록 ([a38fc59](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/a38fc590470ea75a4735dd931f24397f8cdd1351))
+* 무료 Gemini 실제 초안 생성 검증 결과 기록 ([8d66547](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/8d665470aaf490e7d06aefb2a701f479d5f7a424))
+* 문서 변경 시 CI 검사 생략 결과 기록 ([dd51761](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/dd51761ee0235cac79b95f0919f16923a4e0564f))
+* 발표 페이지 접속 링크와 공개 범위 안내 ([092e5cc](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/092e5ccac577e302b08ff57cad4bc933bf2fb0bb))
+* 실제 PR 본문 저장과 갱신 검증 결과 기록 ([5979d58](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/5979d58288653de045b9e40102462fad9b039274))
+* 실제 PR 이벤트 생성과 갱신 검증 결과 기록 ([19c7e80](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/commit/19c7e80becce9fc06dbef790680e6d67a8abdf6c))
+
 ## [1.1.0](https://github.com/SOPT-all/39-STUDY-WEB-OPTIMUS/compare/v1.0.0...v1.1.0) (2026-11-15)
 
 
